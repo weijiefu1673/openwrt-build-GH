@@ -100,13 +100,13 @@ jobs:
         ./scripts/feeds install -a
 
     - name: Load custom config256
-      if: input.memProfile == '256m'
+      if: inputs.memProfile == '256m'
       run: |
         [ -e files ] && mv files $OPENWRT_PATH/files
         [ -e $CONFIG256_FILE ] && mv $CONFIG256_FILE $OPENWRT_PATH/.config
 
     - name: Load custom config512
-      if: input.memProfile == '512'
+      if: inputs.memProfile == '512m'
       run: |
         [ -e files ] && mv files $OPENWRT_PATH/files
         [ -e $CONFIG512_FILE ] && mv $CONFIG512_FILE $OPENWRT_PATH/.config
