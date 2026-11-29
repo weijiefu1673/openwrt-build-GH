@@ -2,6 +2,14 @@ name: LiBwrt ipq60xx
 
 on:
   workflow_dispatch:
+    inputs:
+      memProfile:
+        type: choice
+        description: 'Please select memory'
+        default: '256m'
+        options:
+        - '256m'
+        - '512m'
 
 permissions: write-all
 
@@ -9,7 +17,8 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPO_URL: https://github.com/LiBwrt/LibWrt
   REPO_BRANCH: 25.12-nss
-  CONFIG_FILE: ipq60xx/LiBwrt.config
+  CONFIG256_FILE: ipq60xx/LiBwrt256.config
+  CONFIG512_FILE: ipq60xx/LiBwrt512.config
   DIY1_SCRIPT: ipq60xx/LiBwrt_diy1.sh
   DIY2_SCRIPT: ipq60xx/LiBwrt_diy2.sh
   CACHE_TOOLCHAIN: true
@@ -90,11 +99,18 @@ jobs:
         $GITHUB_WORKSPACE/$DIY2_SCRIPT
         ./scripts/feeds install -a
 
-    - name: Load custom config
+    - name: Load custom config256
+      if: input.memProfile == '256m'
       run: |
         [ -e files ] && mv files $OPENWRT_PATH/files
-        [ -e $CONFIG_FILE ] && mv $CONFIG_FILE $OPENWRT_PATH/.config
+        [ -e $CONFIG256_FILE ] && mv $CONFIG256_FILE $OPENWRT_PATH/.config
 
+    - name: Load custom config512
+      if: input.memProfile == '512'
+      run: |
+        [ -e files ] && mv files $OPENWRT_PATH/files
+        [ -e $CONFIG512_FILE ] && mv $CONFIG512_FILE $OPENWRT_PATH/.config
+        
     - name: Download package
       run: |
         cd $OPENWRT_PATH
@@ -122,14 +138,14 @@ jobs:
       uses: actions/upload-artifact@main
       if: env.UPLOAD_FIRMWARE == 'true'
       with:
-        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ env.FILE_DATE }}
+        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.memProfile }}_${{ env.FILE_DATE }}
         path: ${{ env.FIRMWARE_PATH }}
         
     - name: Release Firmware
       uses: softprops/action-gh-release@master
       if: env.UPLOAD_RELEASE == 'true'
       with:
-        tag_name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ env.FILE_DATE }}
+        tag_name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.memProfile }}_${{ env.FILE_DATE }}
         files: ${{ env.FIRMWARE_PATH }}/*.*
         body: |
           ipq60xx
