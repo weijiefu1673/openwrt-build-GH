@@ -14,6 +14,7 @@ env:
   DIY1_SCRIPT: x86/openwrtSDK_diy1.sh
   DIY2_SCRIPT: x86/openwrtSDK_diy2.sh
   MAKE_COMMON: true
+  MAKE_RTP2HTTPD: true
   MAKE_PASSWALL: false
   MAKE_OPENCLASH: true
   MAKE_OAF: true
@@ -83,6 +84,7 @@ jobs:
         ./scripts/feeds update -a
         $GITHUB_WORKSPACE/$DIY1_SCRIPT
         ./scripts/feeds install -a
+        ls package
 
     - name: Load custom config
       run: |
@@ -96,8 +98,13 @@ jobs:
         cd $OPENWRT_PATH
         make package/luci-app-arpbind/compile V=s
         make package/luci-app-autoreboot/compile V=s
-        make package/luci-app-msd_lite/compile V=s
         make package/luci-app-vlmcsd/compile V=s
+
+    - name: Compile RTP2HTTPD
+      if: env.MAKE_RTP2HTTPD == 'true'
+      run: |
+        cd $OPENWRT_PATH
+        make package/luci-app-rtp2httpd/compile V=s
         
     - name: Compile PASSWALL
       if: env.MAKE_PASSWALL == 'true'
