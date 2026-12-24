@@ -14,7 +14,7 @@ env:
   DIY1_SCRIPT: x86/openwrtSDK_diy1.sh
   DIY2_SCRIPT: x86/openwrtSDK_diy2.sh
   MAKE_COMMON: true
-  MAKE_RTP2HTTPD: true
+  MAKE_RTP2HTTPD: false
   MAKE_PASSWALL: false
   MAKE_OPENCLASH: true
   MAKE_OAF: true
