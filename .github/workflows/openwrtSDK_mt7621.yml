@@ -2,7 +2,20 @@ name: openwrt SDK mt7621
 
 on:
   workflow_dispatch:
-
+    inputs:
+      common:
+        description: 'compile common'
+        type: boolean
+        default: true
+      passwall:
+        description: 'compile passwall'
+        type: boolean
+        default: false
+      openclash:
+        description: 'compile openclash'
+        type: boolean
+        default: false
+        
 permissions: write-all
 
 env:
@@ -13,9 +26,6 @@ env:
   INIT_SCRIPT: mt7621/openwrtSDK_init.sh
   DIY1_SCRIPT: mt7621/openwrtSDK_diy1.sh
   DIY2_SCRIPT: mt7621/openwrtSDK_diy2.sh
-  MAKE_COMMON: true
-  MAKE_PASSWALL: false
-  MAKE_OPENCLASH: true
   UPLOAD_FIRMWARE: true
   TZ: Asia/Shanghai
 
@@ -91,7 +101,7 @@ jobs:
         make defconfig
 
     - name: Compile COMMON
-      if: env.MAKE_COMMON == 'true'
+      if: inputs.common == true
       run: |
         cd $OPENWRT_PATH
         make package/luci-app-arpbind/compile V=s
@@ -99,14 +109,14 @@ jobs:
         make package/luci-app-vlmcsd/compile V=s
         
     - name: Compile PASSWALL
-      if: env.MAKE_PASSWALL == 'true'
+      if: inputs.passwall == true
       run: |
         cd $OPENWRT_PATH
         make package/passwall1/luci-app-passwall/compile V=s
         make package/passwall2/luci-app-passwall2/compile V=s
 
     - name: Compile OPENCLASH
-      if: env.MAKE_OPENCLASH == 'true'
+      if: inputs.openclash == true
       run: |
         cd $OPENWRT_PATH
         make package/OpenClash/luci-app-openclash/compile V=s
