@@ -60,9 +60,9 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-        sudo -E apt -yqq install dos2unix
-        sudo -E apt -yqq install libfuse-dev
-        sudo -E apt -yqq clean
+        sudo -E apt-get -yqq install dos2unix
+        sudo -E apt-get -yqq install libfuse-dev
+        sudo -E apt-get -yqq clean
         sudo -E systemctl daemon-reload
         sudo timedatectl set-timezone "$TZ"
 
@@ -149,7 +149,6 @@ jobs:
         files: ${{ env.FIRMWARE_PATH }}/*.*
         body: |
           immortalwrt mt7621
-          首次使用建议全新刷写
           * 基本信息
           IP: 192.168.123.1
           账户: root
