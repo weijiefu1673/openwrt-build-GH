@@ -51,9 +51,9 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-        sudo -E apt -yqq install dos2unix
-        sudo -E apt -yqq install libfuse-dev
-        sudo -E apt -yqq clean
+        sudo -E apt-get -yqq install dos2unix
+        sudo -E apt-get -yqq install libfuse-dev
+        sudo -E apt-get -yqq clean
         sudo -E systemctl daemon-reload
         sudo timedatectl set-timezone "$TZ"
 
@@ -62,7 +62,6 @@ jobs:
       
     - name: Clone source code
       run: |
-        df -hT $GITHUB_WORKSPACE
         git clone -b $REPO_BRANCH --single-branch --depth=1 $REPO_URL openwrt
         cd openwrt
         echo "OPENWRT_PATH=$PWD" >> $GITHUB_ENV
@@ -87,8 +86,8 @@ jobs:
         cd $OPENWRT_PATH
         $GITHUB_WORKSPACE/$DIY1_SCRIPT
         ./scripts/feeds update -a
-        $GITHUB_WORKSPACE/$DIY2_SCRIPT
         ./scripts/feeds install -a
+        $GITHUB_WORKSPACE/$DIY2_SCRIPT
 
     - name: Load custom config
       run: |
@@ -133,7 +132,6 @@ jobs:
         files: ${{ env.FIRMWARE_PATH }}/*.*
         body: |
           immortalwrt x86
-          首次使用建议全新刷写
           * 基本信息
           IP: 192.168.123.1
           账户: root
