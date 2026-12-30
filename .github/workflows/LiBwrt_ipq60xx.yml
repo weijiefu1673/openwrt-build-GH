@@ -3,13 +3,13 @@ name: LiBwrt ipq60xx
 on:
   workflow_dispatch:
     inputs:
-      memProfile:
+      target:
+        description: 'Please select the model to compile'
         type: choice
-        description: 'Please select memory'
-        default: '256m'
+        default: 'm2_256'
         options:
-        - '256m'
-        - '512m'
+        - 'm2_256'
+        - 'm2_512'
 
 permissions: write-all
 
@@ -17,8 +17,8 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPO_URL: https://github.com/LiBwrt/LibWrt
   REPO_BRANCH: 25.12-nss
-  CONFIG256_FILE: ipq60xx/LiBwrt256.config
-  CONFIG512_FILE: ipq60xx/LiBwrt512.config
+  CONFIG_FILE_m2_256: ipq60xx/LiBwrt_m2_256.config
+  CONFIG_FILE_m2_512: ipq60xx/LiBwrt_m2_512.config
   DIY1_SCRIPT: ipq60xx/LiBwrt_diy1.sh
   DIY2_SCRIPT: ipq60xx/LiBwrt_diy2.sh
   CACHE_TOOLCHAIN: true
@@ -60,9 +60,9 @@ jobs:
         DEBIAN_FRONTEND: noninteractive
       run: |
         sudo bash -c 'bash <(curl -sL https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-        sudo -E apt -yqq install dos2unix
-        sudo -E apt -yqq install libfuse-dev
-        sudo -E apt -yqq clean
+        sudo -E apt-get -yqq install dos2unix
+        sudo -E apt-get -yqq install libfuse-dev
+        sudo -E apt-get -yqq clean
         sudo -E systemctl daemon-reload
         sudo timedatectl set-timezone "$TZ"
 
@@ -71,7 +71,6 @@ jobs:
       
     - name: Clone source code
       run: |
-        df -hT $GITHUB_WORKSPACE
         git clone -b $REPO_BRANCH --single-branch --depth=1 $REPO_URL openwrt
         cd openwrt
         echo "OPENWRT_PATH=$PWD" >> $GITHUB_ENV
@@ -96,20 +95,20 @@ jobs:
         cd $OPENWRT_PATH
         $GITHUB_WORKSPACE/$DIY1_SCRIPT
         ./scripts/feeds update -a
-        $GITHUB_WORKSPACE/$DIY2_SCRIPT
         ./scripts/feeds install -a
+        $GITHUB_WORKSPACE/$DIY2_SCRIPT
 
-    - name: Load custom config256
-      if: inputs.memProfile == '256m'
+    - name: Load custom m2_256
+      if: inputs.target == 'm2_256'
       run: |
         [ -e files ] && mv files $OPENWRT_PATH/files
-        [ -e $CONFIG256_FILE ] && mv $CONFIG256_FILE $OPENWRT_PATH/.config
+        [ -e $CONFIG_FILE_m2_256 ] && mv $CONFIG_FILE_m2_256 $OPENWRT_PATH/.config
 
-    - name: Load custom config512
-      if: inputs.memProfile == '512m'
+    - name: Load custom m2_512
+      if: inputs.target == 'm2_512'
       run: |
         [ -e files ] && mv files $OPENWRT_PATH/files
-        [ -e $CONFIG512_FILE ] && mv $CONFIG512_FILE $OPENWRT_PATH/.config
+        [ -e $CONFIG_FILE_m2_512 ] && mv $CONFIG_FILE_m2_512 $OPENWRT_PATH/.config
         
     - name: Download package
       run: |
@@ -138,18 +137,17 @@ jobs:
       uses: actions/upload-artifact@main
       if: env.UPLOAD_FIRMWARE == 'true'
       with:
-        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.memProfile }}_${{ env.FILE_DATE }}
+        name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.target }}_${{ env.FILE_DATE }}
         path: ${{ env.FIRMWARE_PATH }}
         
     - name: Release Firmware
       uses: softprops/action-gh-release@master
       if: env.UPLOAD_RELEASE == 'true'
       with:
-        tag_name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.memProfile }}_${{ env.FILE_DATE }}
+        tag_name: ${{ env.SOURCE_REPO }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_TARGET }}_${{ env.DEVICE_SUBTARGET }}_${{ inputs.target }}_${{ env.FILE_DATE }}
         files: ${{ env.FIRMWARE_PATH }}/*.*
         body: |
           ipq60xx
-          首次使用建议全新刷写
           * 基本信息
           IP: 192.168.123.1
           账户: root
